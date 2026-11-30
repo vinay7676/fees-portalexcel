@@ -38,11 +38,58 @@ export const createadmin = async (req, res) => {
 };
 
 
+// export const loginadmin = async (req, res) => {
+//   try {
+//     const { email, password } = req.body;
+
+    
+//     const admin = await Login.findOne({ email });
+//     if (!admin) {
+//       return res.status(401).json({
+//         success: false,
+//         message: "Invalid credentials",
+//       });
+//     }
+
+//     const isMatch = await bcrypt.compare(password, admin.password);
+//     if (!isMatch) {
+//       return res.status(401).json({
+//         success: false,
+//         message: "Invalid credentials",
+//       });
+//     }
+
+//     const token = jwt.sign(
+//       { id: admin._id, role: "admin" },
+//       process.env.JWT_SECRET,
+//       { expiresIn: "24h" },
+//     );
+
+//     res.cookie("token", token, {
+//       httpOnly: true,
+//       secure: false,
+//       sameSite: "lax",
+//       maxAge: 24 * 60 * 60 * 1000,
+//     });
+
+//     res.status(200).json({
+//       success: true,
+//       message: "Login successful",
+//     });
+//   } catch (error) {
+//     res.status(500).json({
+//       success: false,
+//       message: "Server Error",
+//       error: error.message,
+//     });
+//   }
+// };
+
+
 export const loginadmin = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    
     const admin = await Login.findOne({ email });
     if (!admin) {
       return res.status(401).json({
@@ -65,11 +112,14 @@ export const loginadmin = async (req, res) => {
       { expiresIn: "24h" },
     );
 
+    const isProduction = process.env.NODE_ENV === "production";
+
     res.cookie("token", token, {
       httpOnly: true,
-      secure: false,
-      sameSite: "lax",
+      secure: isProduction, // HTTPS only in production
+      sameSite: isProduction ? "none" : "lax", // cross-domain cookie
       maxAge: 24 * 60 * 60 * 1000,
+      path: "/",
     });
 
     res.status(200).json({
@@ -84,7 +134,6 @@ export const loginadmin = async (req, res) => {
     });
   }
 };
-
 
 
 export const updatepassword = async (req, res) => {
@@ -109,12 +158,36 @@ export const updatepassword = async (req, res) => {
   }
 }
 
+// export const logoutadmin = async (req, res) => {
+//   try {
+//     res.clearCookie("token", {
+//       httpOnly: true,
+//       sameSite: "lax",
+//       secure: false,
+//     });
+
+//     res.status(200).json({
+//       success: true,
+//       message: "Logout successful",
+//     });
+//   } catch (error) {
+//     res.status(500).json({
+//       success: false,
+//       message: "Server Error",
+//       error: error.message,
+//     });
+//   }
+// };
+
 export const logoutadmin = async (req, res) => {
   try {
+    const isProduction = process.env.NODE_ENV === "production";
+
     res.clearCookie("token", {
       httpOnly: true,
-      sameSite: "lax",
-      secure: false,
+      secure: isProduction,
+      sameSite: isProduction ? "none" : "lax",
+      path: "/",
     });
 
     res.status(200).json({
@@ -129,7 +202,6 @@ export const logoutadmin = async (req, res) => {
     });
   }
 };
-
 
 export const getcookie = async (req, res) => {
   try {
